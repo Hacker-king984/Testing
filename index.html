@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Location Detector</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-family:Arial, sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color:white;
+    text-align:center;
+}
+#result{
+    font-size:22px;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div id="result">Detecting your location...</div>
+
+<script>
+window.onload = function(){
+    if(navigator.geolocation){
+        navigator.geolocation.getCurrentPosition(success, error);
+    } else {
+        document.getElementById("result").innerText = "Geolocation not supported.";
+    }
+};
+
+function success(position){
+    let lat = position.coords.latitude;
+    let lon = position.coords.longitude;
+
+    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`)
+    .then(response => response.json())
+    .then(data => {
+        let city = data.address.city || 
+                   data.address.town || 
+                   data.address.village || 
+                   "Unknown Area";
+
+        document.getElementById("result").innerText =
+        "📍 Aap ka location: " + city;
+    });
+}
+
+function error(){
+    document.getElementById("result").innerText =
+    "Location permission denied.";
+}
+</script>
+
+</body>
+</html>
